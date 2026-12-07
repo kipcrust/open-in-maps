@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  Open in Maps: the page a place's link in a Big Poppa PDF opens (itinerary.js chooser()). It asks Apple Maps or
+  Google Maps, then opens that app. Published as https://kipcrust.github.io/open-in-maps/ (GitHub repo
+  kipcrust/open-in-maps, GitHub Pages from main). The place comes after the #, so it never reaches GitHub:
+    n = name, a = address, c = lat,lng, p = Google Place ID (all optional; a name or an address is enough)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Open in Maps</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+    background: #0e0d0c; color: #f2ede6; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  main { width: 100%; max-width: 420px; box-sizing: border-box; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .name { font: 600 24px/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .addr { margin-top: 5px; font-size: 14px; color: #b4a89b; }
+  .btns { margin-top: 22px; display: grid; gap: 10px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 14px;
+    background: #1c1a17; border: 1px solid rgba(242, 230, 214, .13); color: #f2ede6; text-decoration: none;
+    font-size: 17px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  .btn:active { background: #2a2622; }
+  .btn svg { flex: none; color: #e8b88a; }
+  .none { color: #b4a89b; }
+</style>
+</head>
+<body>
+<main>
+  <div class="name" id="name">Open in Maps</div>
+  <div class="addr" id="addr"></div>
+  <div class="btns" id="btns">
+    <a class="btn" id="apple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Apple Maps</a>
+    <a class="btn" id="google"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11V20"/></svg>Google Maps</a>
+  </div>
+</main>
+<script>
+  const q = new URLSearchParams(location.hash.slice(1));
+  const name = (q.get('n') || '').trim(), addr = (q.get('a') || '').trim(), at = (q.get('c') || '').trim(), pid = (q.get('p') || '').trim();
+  const where = [name, addr].filter((x, i, all) => x && all.indexOf(x) === i).join(', ');
+  if (!where) {
+    document.getElementById('btns').remove();
+    document.getElementById('addr').textContent = 'There’s no place in this link.';
+    document.getElementById('addr').className = 'none';
+  } else {
+    document.getElementById('name').textContent = name || addr;
+    document.getElementById('addr').textContent = name && addr ? addr : '';
+    document.title = (name || addr) + ' · Open in Maps';
+    // Apple Maps: search the name and address near the spot (it finds the place itself, hours and all)
+    const apple = new URLSearchParams({ q: where });
+    if (/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(at)) apple.set('sll', at);
+    document.getElementById('apple').href = 'https://maps.apple.com/?' + apple;
+    // Google Maps: the exact place when there's a Place ID (opens the app when it's on the phone)
+    const google = new URLSearchParams({ api: '1', query: where });
+    if (pid) google.set('query_place_id', pid);
+    document.getElementById('google').href = 'https://www.google.com/maps/search/?' + google;
+  }
+</script>
+</body>
+</html>
